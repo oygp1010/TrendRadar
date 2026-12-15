@@ -30,26 +30,27 @@ SOURCES = [
 ]
 
 # 分组正则。改选题方向只需要改这里。
+# 每组第三个数是该组最多显示几条；想把某组座位让给别的组，就调小它。
 GROUPS = [
     ("AI 大模型",
-     r"(?<![a-zA-Z])ai(?![a-zA-Z])|大模型|deepseek|深度求索|豆包|即梦|可灵|通义|千问|kimi|文心|混元|智谱|glm|minimax|chatgpt|openai|claude|gemini|gpt|sora"),
+     r"(?<![a-zA-Z])ai(?![a-zA-Z])|大模型|deepseek|深度求索|豆包|即梦|可灵|通义|千问|kimi|文心|混元|智谱|glm|minimax|chatgpt|openai|claude|gemini|gpt|sora", 4),
     ("AI 做内容",
-     r"ai\s*写作|ai写作|ai\s*绘画|ai绘画|ai\s*视频|ai视频|数字人|ai\s*配音|智能体|提示词|扣子|coze|剪映|runway|midjourney"),
+     r"ai\s*写作|ai写作|ai\s*绘画|ai绘画|ai\s*视频|ai视频|数字人|ai\s*配音|智能体|提示词|扣子|coze|剪映|runway|midjourney", 6),
     ("平台与流量",
      r"(抖音|视频号|小红书|公众号|快手|b站|bilibili|平台).{0,14}(限流|封号|违规|新规|规则|算法|整改|处罚|治理)"
-     r"|(限流|封号|禁言|下架).{0,10}(账号|博主|创作者|直播间)"),
+     r"|(限流|封号|禁言|下架).{0,10}(账号|博主|创作者|直播间)", 6),
     ("变现与副业",
-     r"自媒体|副业|变现|涨粉|直播带货|私域|知识付费|接单"),
+     r"自媒体|副业|变现|涨粉|直播带货|私域|知识付费|接单", 6),
     ("内容创作",
-     r"爆款|选题|脚本|口播|剪辑|涨粉|起号|流量密码"),
+     r"爆款|选题|脚本|口播|剪辑|涨粉|起号|流量密码", 6),
     ("AI 与就业",
-     r"(ai|人工智能|大模型).{0,12}(失业|替代|裁员|抢饭碗|岗位)|(裁员|失业).{0,12}(ai|人工智能)"),
+     r"(ai|人工智能|大模型).{0,12}(失业|替代|裁员|抢饭碗|岗位)|(裁员|失业).{0,12}(ai|人工智能)", 6),
 ]
 
 # 全局过滤：命中就不出现
 BLOCK = re.compile(r"震惊|彩票|星座|生肖运势|绯闻|出轨")
 
-MAX_PER_GROUP = 6
+DEFAULT_MAX = 6
 
 
 def fetch(pid, timeout=15):
@@ -84,11 +85,11 @@ def build():
 
     buckets = []
     used = set()
-    for gname, pat in GROUPS:
+    for gname, pat, cap in GROUPS:
         rx = re.compile(pat, re.I)
         hits = [r for r in rows if r[0] not in used and rx.search(r[0]) and not BLOCK.search(r[0])]
         # 同一条只归入第一个命中的分组
-        taken = hits[:MAX_PER_GROUP]
+        taken = hits[:cap]
         for r in taken:
             used.add(r[0])
         if taken:
